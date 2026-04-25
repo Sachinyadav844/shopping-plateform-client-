@@ -14,7 +14,6 @@ import SEOHead from "@/components/SEOHead";
 import { ShoppingBag, Tag, ShieldCheck, CreditCard, Smartphone, Banknote, AlertCircle } from "lucide-react";
 import PhoneInput from "@/components/PhoneInput";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import { getCitiesByState, validatePincodeForState } from "@/data/state-cities";
 
 // Indian States and Union Territories
@@ -85,19 +84,12 @@ const Checkout = () => {
   const [processing, setProcessing] = useState(false);
   const [pincodeError, setPincodeError] = useState<string | null>(null);
 
-  // Load Razorpay script
   useEffect(() => {
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    document.body.appendChild(script);
+    if (!user) {
+      navigate("/login", { state: { from: "/checkout" } });
+    }
+  }, [user, navigate]);
 
-    return () => {
-      document.body.removeChild(script);
-    };
-  }, []);
-
-  // Get available cities for selected state
   const availableCities = form.state ? getCitiesByState(form.state) : [];
 
   if (items.length === 0) {
@@ -162,128 +154,35 @@ const Checkout = () => {
     }
   };
 
-  const saveOrder = async () => {
-    if (!user) throw new Error("Login required to save order");
-
-    const { data: order, error: orderError } = await supabase
-      .from("orders")
-      .insert({
-        user_id: user.id,
-        order_number: "temp",
-        status: "pending" as const,
-        payment_status: "pending" as const,
-        payment_method: "cod",
-        subtotal: totalPrice,
-        discount,
-        shipping,
-        total: grandTotal,
-        coupon_code: coupon || null,
-        full_name: form.fullName,
-        email: form.email,
-        phone: form.phone,
-        address: form.address,
-        city: form.city,
-        state: form.state,
-        pincode: form.pincode,
-        notes: form.notes || null,
-      })
-      .select("id")
-      .single();
-
-    if (orderError || !order) throw new Error(orderError?.message || "Failed to create order");
-
-    const orderItems = items.map((item) => ({
-      order_id: order.id,
-      product_name: item.product.name,
-      product_slug: item.product.slug,
-      product_image: item.product.images[0] || null,
-      size: item.size,
-      quantity: item.quantity,
-      price: item.product.discountPrice || item.product.price,
-    }));
-
-    const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
-    if (itemsError) throw new Error(itemsError.message);
-
-    return order.id;
-  };
-
-  const handlePayment = async () => {
+  const handleContinueToPayment = async () => {
     const { fullName, email, phone, address, city, state, pincode } = form;
     if (!fullName || !email || !phone || !address || !city || !state || !pincode) {
       toast({ title: "Missing Details", description: "Please fill in all required fields.", variant: "destructive" });
       return;
     }
 
-    if (!user) {
-      toast({ title: "Login Required", description: "Please login to complete your order.", variant: "destructive" });
-      navigate("/login");
-      return;
-    }
-
     setProcessing(true);
 
-    try {
-      // Create order in database first
-      const orderId = await saveOrder();
+    sessionStorage.setItem(
+      "checkoutDraft",
+      JSON.stringify({
+        fullName,
+        email,
+        phone,
+        address,
+        city,
+        state,
+        pincode,
+        notes: form.notes,
+        coupon,
+        discount,
+        shipping,
+        grandTotal,
+      }),
+    );
 
-      // Create Razorpay order
-      const response = await fetch('http://localhost:5000/create-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: grandTotal }),
-      });
-
-      const orderData = await response.json();
-
-      if (!response.ok) {
-        throw new Error('Failed to create payment order');
-      }
-
-      // Open Razorpay checkout
-      const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_placeholder',
-        amount: orderData.amount,
-        currency: orderData.currency,
-        order_id: orderData.id,
-        name: "Shree Jii Clothing",
-        description: `Order for ${items.length} item(s)`,
-        handler: async function (response: any) {
-          try {
-            // Verify payment
-            const verifyResponse = await fetch('http://localhost:5000/verify-payment', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-              }),
-            });
-
-            if (verifyResponse.ok) {
-              // Update order status to paid
-              await supabase.from('orders').update({ payment_status: 'paid' }).eq('id', orderId);
-              clearCart();
-              toast({ title: "Payment Successful! 🎉", description: "Your order has been placed." });
-              navigate("/account");
-            } else {
-              throw new Error('Payment verification failed');
-            }
-          } catch {
-            toast({ title: "Verification Error", description: "Payment succeeded but verification failed. Contact support.", variant: "destructive" });
-          }
-        },
-        prefill: { name: fullName, email, contact: phone },
-        theme: { color: "#6B1D2A" },
-      };
-
-      const rzp = new (window as any).Razorpay(options);
-      rzp.open();
-    } catch (err: any) {
-      toast({ title: "Order Failed", description: err.message || "Something went wrong.", variant: "destructive" });
-    }
     setProcessing(false);
+    navigate("/payment");
   };
 
   return (
@@ -466,8 +365,8 @@ const Checkout = () => {
                   </div>
                 </div>
 
-                <Button variant="maroon" className="w-full py-6 text-base" disabled={processing} onClick={handlePayment}>
-                  {processing ? "Processing..." : `Pay ₹${grandTotal.toLocaleString()}`}
+                <Button variant="maroon" className="w-full py-6 text-base" disabled={processing} onClick={handleContinueToPayment}>
+                  {processing ? "Processing..." : `Continue to Payment`}
                 </Button>
 
                 <p className="text-xs text-center text-muted-foreground font-body flex items-center justify-center gap-1">

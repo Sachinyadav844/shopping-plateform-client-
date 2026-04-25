@@ -16,7 +16,7 @@ app.get('/', (req, res) => {
   res.json({
     status: 'ok',
     message: 'Shree Ji Clothing backend is running',
-    endpoints: ['/test', '/create-order', '/verify-payment'],
+    endpoints: ['/test', '/api/create-order', '/api/verify-payment'],
   });
 });
 
@@ -32,12 +32,16 @@ const razorpay = new Razorpay({
 });
 
 // Create order
-app.post('/create-order', async (req, res) => {
+app.post(['/create-order', '/api/create-order'], async (req, res) => {
   try {
     const { amount, currency = 'INR' } = req.body;
 
+    if (typeof amount !== 'number' || amount <= 0) {
+      return res.status(400).json({ error: 'Amount must be a positive number' });
+    }
+
     const options = {
-      amount: amount * 100, // Razorpay expects amount in paisa
+      amount: amount * 100, // Razorpay expects amount in paise
       currency,
       receipt: `receipt_${Date.now()}`,
     };
@@ -56,19 +60,21 @@ app.post('/create-order', async (req, res) => {
 });
 
 // Verify payment
-app.post('/verify-payment', (req, res) => {
+app.post(['/verify-payment', '/api/verify-payment'], (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
 
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({ success: false, error: 'Missing payment verification payload' });
+    }
+
     const sign = razorpay_order_id + '|' + razorpay_payment_id;
     const expectedSign = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || '')
       .update(sign.toString())
       .digest('hex');
 
     if (razorpay_signature === expectedSign) {
-      // Payment verified
-      // Here you would update your database with payment status
       res.json({ success: true, message: 'Payment verified successfully' });
     } else {
       res.status(400).json({ success: false, message: 'Payment verification failed' });

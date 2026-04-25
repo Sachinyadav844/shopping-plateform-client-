@@ -1,6 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Heart } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "./ui/button";
 import type { Product } from "@/data/products";
+import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
 
 interface ProductCardProps {
@@ -9,18 +13,32 @@ interface ProductCardProps {
 
 const ProductCard = ({ product }: ProductCardProps) => {
   const { toggleWishlist, isInWishlist } = useWishlist();
+  const { addToCart } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const wishlisted = isInWishlist(product.slug);
   const discount = product.discountPrice
     ? Math.round(((product.price - product.discountPrice) / product.price) * 100)
     : 0;
 
+  const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    addToCart(product, product.sizes[0], 1);
+    toast.success("Added to cart");
+  };
+
+  const handleBuyNow = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    if (!user) {
+      navigate("/login", { state: { from: `/product/${product.slug}?buyNow=true` } });
+      return;
+    }
+    navigate(`/product/${product.slug}?buyNow=true`);
+  };
+
   return (
-    <Link
-      to={`/product/${product.slug}`}
-      className="group block bg-card rounded-lg border border-border overflow-hidden hover-gold-glow transition-all duration-300"
-    >
-      {/* Image */}
-      <div className="relative aspect-[3/4] overflow-hidden bg-cream-dark">
+    <div className="group bg-card rounded-lg border border-border overflow-hidden hover-gold-glow transition-all duration-300">
+      <Link to={`/product/${product.slug}`} className="block relative aspect-[3/4] overflow-hidden bg-cream-dark">
         <img
           src={product.images[0]}
           alt={product.name}
@@ -32,26 +50,31 @@ const ProductCard = ({ product }: ProductCardProps) => {
             -{discount}%
           </span>
         )}
-        <button
-          className={`absolute top-3 right-3 p-2 bg-background/80 backdrop-blur-sm rounded-full transition-opacity duration-300 ${wishlisted ? "opacity-100 text-primary" : "opacity-0 group-hover:opacity-100 text-foreground hover:text-primary"}`}
-          onClick={(e) => {
-            e.preventDefault();
-            toggleWishlist(product.slug);
-          }}
-        >
-          <Heart size={18} className={wishlisted ? "fill-primary" : ""} />
-        </button>
-      </div>
+      </Link>
 
-      {/* Details */}
       <div className="p-4">
-        <p className="text-xs font-body uppercase tracking-wider text-muted-foreground mb-1">
-          {product.category.replace("-", " & ")}
-        </p>
-        <h3 className="font-heading text-lg text-foreground mb-2 line-clamp-1">
-          {product.name}
-        </h3>
-        <div className="flex items-center gap-2">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <p className="text-xs font-body uppercase tracking-wider text-muted-foreground mb-1">
+              {product.category.replace("-", " & ")}
+            </p>
+            <Link to={`/product/${product.slug}`} className="font-heading text-lg text-foreground hover:text-secondary transition-colors line-clamp-1 block">
+              {product.name}
+            </Link>
+          </div>
+          <button
+            className={`p-2 bg-background/80 backdrop-blur-sm rounded-full transition-opacity duration-300 ${wishlisted ? "opacity-100 text-primary" : "opacity-0 group-hover:opacity-100 text-foreground hover:text-primary"}`}
+            onClick={(e) => {
+              e.preventDefault();
+              toggleWishlist(product.slug);
+            }}
+            aria-label="Toggle wishlist"
+          >
+            <Heart size={18} className={wishlisted ? "fill-primary" : ""} />
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 mb-4">
           {product.discountPrice ? (
             <>
               <span className="font-heading text-lg text-secondary">₹{product.discountPrice.toLocaleString()}</span>
@@ -61,8 +84,17 @@ const ProductCard = ({ product }: ProductCardProps) => {
             <span className="font-heading text-lg text-secondary">₹{product.price.toLocaleString()}</span>
           )}
         </div>
+
+        <div className="space-y-3">
+          <Button variant="default" className="w-full" onClick={handleAddToCart}>
+            Add to Cart
+          </Button>
+          <Button variant="maroon" className="w-full" onClick={handleBuyNow}>
+            Buy Now
+          </Button>
+        </div>
       </div>
-    </Link>
+    </div>
   );
 };
 
