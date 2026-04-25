@@ -1,0 +1,46 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" fill="#ffffff"/>
+  
+  <!-- Peacock Feather -->
+  <g id="feather">
+    <!-- Feather shaft -->
+    <line x1="80" y1="320" x2="100" y2="120" stroke="#8B7355" stroke-width="3"/>
+    <!-- Feather barbs -->
+    <path d="M 85 200 Q 70 195 65 210" stroke="#C4A870" stroke-width="2" fill="none"/>
+    <path d="M 87 240 Q 65 235 60 255" stroke="#C4A870" stroke-width="2" fill="none"/>
+    <path d="M 90 280 Q 70 280 65 300" stroke="#C4A870" stroke-width="2" fill="none"/>
+    <path d="M 95 180 Q 115 175 120 195" stroke="#C4A870" stroke-width="2" fill="none"/>
+    <path d="M 98 220 Q 120 215 125 235" stroke="#C4A870" stroke-width="2" fill="none"/>
+    <!-- Peacock eye -->
+    <circle cx="100" cy="140" r="12" fill="#4169E1"/>
+    <circle cx="100" cy="140" r="8" fill="#000080"/>
+    <circle cx="102" cy="138" r="3" fill="#ffffff"/>
+  </g>
+  
+  <!-- Flower accent -->
+  <g id="flower">
+    <circle cx="65" cy="340" r="8" fill="#8B1538"/>
+    <circle cx="55" cy="330" r="6" fill="#A01548"/>
+    <circle cx="58" cy="350" r="6" fill="#A01548"/>
+    <circle cx="75" cy="350" r="6" fill="#A01548"/>
+    <circle cx="78" cy="330" r="6" fill="#A01548"/>
+  </g>
+  
+  <!-- Temple Dome -->
+  <g id="dome">
+    <path d="M 240 140 L 270 100 L 300 140 Z" stroke="#C4A870" stroke-width="4" fill="none"/>
+    <path d="M 265 130 L 275 110 L 285 130" stroke="#C4A870" stroke-width="3" fill="none"/>
+    <path d="M 255 145 Q 270 155 285 145" stroke="#C4A870" stroke-width="3" fill="none"/>
+  </g>
+  
+  <!-- "Shree Jii" Text -->
+  <text x="180" y="280" font-family="Georgia, serif" font-size="90" font-weight="bold" fill="#6B1B1B" letter-spacing="2">
+    Shree Jii
+  </text>
+  
+  <!-- "CLOTHING" Text -->
+  <text x="200" y="320" font-family="Arial, sans-serif" font-size="32" font-weight="normal" fill="#333333" letter-spacing="4">
+    CLOTHING
+  </text>
+</svg>

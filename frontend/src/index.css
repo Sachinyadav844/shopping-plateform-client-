@@ -1,0 +1,204 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Lato:wght@300;400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 39 52% 93%;
+    --foreground: 0 30% 17%;
+
+    --card: 39 47% 89%;
+    --card-foreground: 0 30% 17%;
+
+    --popover: 39 52% 93%;
+    --popover-foreground: 0 30% 17%;
+
+    --primary: 350 56% 27%;
+    --primary-foreground: 39 52% 93%;
+
+    --secondary: 43 52% 55%;
+    --secondary-foreground: 0 30% 17%;
+
+    --muted: 39 47% 89%;
+    --muted-foreground: 0 20% 40%;
+
+    --accent: 43 52% 55%;
+    --accent-foreground: 0 30% 17%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 43 30% 75%;
+    --input: 43 30% 75%;
+    --ring: 43 52% 55%;
+
+    --radius: 0.5rem;
+
+    --gold: 43 52% 55%;
+    --gold-light: 43 52% 75%;
+    --gold-dark: 43 52% 40%;
+    --maroon: 350 56% 27%;
+    --maroon-light: 350 40% 40%;
+    --cream: 39 52% 93%;
+    --cream-dark: 39 47% 89%;
+    --brown: 0 30% 17%;
+
+    --sidebar-background: 39 52% 93%;
+    --sidebar-foreground: 0 30% 17%;
+    --sidebar-primary: 350 56% 27%;
+    --sidebar-primary-foreground: 39 52% 93%;
+    --sidebar-accent: 43 52% 55%;
+    --sidebar-accent-foreground: 0 30% 17%;
+    --sidebar-border: 43 30% 75%;
+    --sidebar-ring: 43 52% 55%;
+  }
+
+  .dark {
+    --background: 0 20% 8%;
+    --foreground: 39 52% 93%;
+    --card: 0 20% 12%;
+    --card-foreground: 39 52% 93%;
+    --popover: 0 20% 8%;
+    --popover-foreground: 39 52% 93%;
+    --primary: 43 52% 55%;
+    --primary-foreground: 0 30% 17%;
+    --secondary: 350 56% 27%;
+    --secondary-foreground: 39 52% 93%;
+    --muted: 0 20% 15%;
+    --muted-foreground: 39 30% 70%;
+    --accent: 43 52% 55%;
+    --accent-foreground: 0 30% 17%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 15% 20%;
+    --input: 0 15% 20%;
+    --ring: 43 52% 55%;
+    --sidebar-background: 0 20% 8%;
+    --sidebar-foreground: 39 52% 93%;
+    --sidebar-primary: 43 52% 55%;
+    --sidebar-primary-foreground: 0 30% 17%;
+    --sidebar-accent: 350 56% 27%;
+    --sidebar-accent-foreground: 39 52% 93%;
+    --sidebar-border: 0 15% 20%;
+    --sidebar-ring: 43 52% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+
+  /* Override browser autofill styles to remove blue background */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px hsl(var(--background)) inset !important;
+    box-shadow: 0 0 0 30px hsl(var(--background)) inset !important;
+  }
+
+  input:-webkit-autofill {
+    -webkit-text-fill-color: hsl(var(--foreground)) !important;
+  }
+
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: hsl(var(--foreground)) !important;
+    -webkit-box-shadow: 0 0 0 30px hsl(var(--background)) inset !important, 0 0 0 2px hsl(var(--ring)) !important;
+    box-shadow: 0 0 0 30px hsl(var(--background)) inset !important, 0 0 0 2px hsl(var(--ring)) !important;
+  }
+
+  /* Transition delay to prevent blue flash during autofill */
+  input:-webkit-autofill {
+    -webkit-transition: background-color 5000s ease-in-out 0s;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* Ensure consistent styling for textarea autofill */
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 30px hsl(var(--background)) inset !important;
+    box-shadow: 0 0 0 30px hsl(var(--background)) inset !important;
+    -webkit-text-fill-color: hsl(var(--foreground)) !important;
+    -webkit-transition: background-color 5000s ease-in-out 0s;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  textarea:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 30px hsl(var(--background)) inset !important, 0 0 0 2px hsl(var(--ring)) !important;
+    box-shadow: 0 0 0 30px hsl(var(--background)) inset !important, 0 0 0 2px hsl(var(--ring)) !important;
+  }
+
+  /* Subtle focus states instead of background changes */
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+  }
+}
+
+@layer utilities {
+  /* Autofill styling utility - ensures clean, consistent appearance */
+  @supports (-webkit-appearance: none) {
+    .autofill-clean input:-webkit-autofill,
+    .autofill-clean input:-webkit-autofill:hover,
+    .autofill-clean input:-webkit-autofill:focus,
+    .autofill-clean textarea:-webkit-autofill,
+    .autofill-clean textarea:-webkit-autofill:hover,
+    .autofill-clean textarea:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px hsl(var(--background)) inset !important;
+      box-shadow: 0 0 0 1000px hsl(var(--background)) inset !important;
+    }
+  }
+
+  /* Force consistent colors in form inputs */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+  }
+
+  .gold-gradient {
+    background: linear-gradient(135deg, hsl(43, 52%, 55%), hsl(43, 52%, 70%), hsl(43, 52%, 55%));
+  }
+
+  .text-gold-gradient {
+    background: linear-gradient(135deg, hsl(43, 52%, 45%), hsl(43, 52%, 65%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .temple-divider {
+    position: relative;
+  }
+
+  .temple-divider::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 30px;
+    margin: 1rem auto;
+    background: transparent;
+    border-top: 2px solid hsl(43, 52%, 55%);
+    border-left: 2px solid hsl(43, 52%, 55%);
+    border-right: 2px solid hsl(43, 52%, 55%);
+    border-radius: 30px 30px 0 0;
+  }
+
+  .hover-gold-glow:hover {
+    box-shadow: 0 0 20px hsl(43, 52%, 55%, 0.3);
+  }
+}

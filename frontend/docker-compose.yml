@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: .
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - VITE_SUPABASE_URL=https://zqkgmrslvdrmyashmqyv.supabase.co
+      - VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_lK6q3elKNEAy7uWaB89fvw_CVfmDl9H
+    command: npm run dev -- --host 0.0.0.0
+
+  backend:
+    build: ../backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ../backend:/app
+      - /app/node_modules
+    environment:
+      - RAZORPAY_KEY_ID=your_razorpay_key_id
+      - RAZORPAY_KEY_SECRET=your_razorpay_key_secret
+    command: node server.js
